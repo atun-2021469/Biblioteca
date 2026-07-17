@@ -1,0 +1,54 @@
+# ==========================================
+# DEPENDENCIAS (Evita repositorios pesados)
+# ==========================================
+**/node_modules/
+.pnp
+.pnpm-store/
+
+# ==========================================
+# SEGURIDAD Y ENTORNOS (NUNCA SUBIR)
+# ==========================================
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+*.env
+*.pem
+*.key
+
+# ==========================================
+# BUILDS Y COMPILADOS (Frontend y Backend)
+# ==========================================
+**/dist/
+**/build/
+.next/
+out/
+**/obj/
+**/bin/
+
+# ==========================================
+# LOGS Y DIAGNOSTICOS
+# ==========================================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# ==========================================
+# SISTEMA OPERATIVO Y HERRAMIENTAS (IDE)
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.user
+
+# ==========================================
+# COBERTURA DE PRUEBAS
+# ==========================================
+coverage/
+.nyc_output/
