@@ -2,41 +2,40 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import Login from './pages/Login';
 import Register from './pages/Register';
-
-const DashboardPlaceholder = () => {
-  const { logout } = useAuthStore();
-  return (
-    <div className="min-h-screen bg-gray-100 p-8 flex flex-col items-center justify-center">
-      <h1 className="text-3xl font-bold text-gray-800 mb-6">¡Acceso Concedido!</h1>
-      <button 
-        onClick={logout} 
-        className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded-lg shadow-md transition-colors"
-      >
-        Cerrar Sesión
-      </button>
-    </div>
-  );
-};
+// Importamos ambos Dashboards
+import Dashboard from './components/Dashboard';
+import DashboardAdmin from './components/DashboardAdmin';
 
 export default function App() {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
 
   return (
     <BrowserRouter>
       <Routes>
+        {/* Rutas Públicas */}
         <Route 
           path="/login" 
-          element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login />} 
+          element={isAuthenticated ? <Navigate to={user?.role === 'admin' ? '/admin' : '/dashboard'} /> : <Login />} 
         />
         <Route 
           path="/register" 
-          element={isAuthenticated ? <Navigate to="/dashboard" /> : <Register />} 
+          element={isAuthenticated ? <Navigate to={user?.role === 'admin' ? '/admin' : '/dashboard'} /> : <Register />} 
         />
+
+        {/* Ruta de Usuario (Solo accesible si no es admin) */}
         <Route 
           path="/dashboard" 
-          element={isAuthenticated ? <DashboardPlaceholder /> : <Navigate to="/login" />} 
+          element={(isAuthenticated && user?.role !== 'admin') ? <Dashboard /> : <Navigate to={isAuthenticated ? '/admin' : '/login'} />} 
         />
-        <Route path="*" element={<Navigate to="/login" />} />
+
+        {/* Ruta de Administrador (Solo accesible si es admin) */}
+        <Route 
+          path="/admin" 
+          element={(isAuthenticated && user?.role === 'admin') ? <DashboardAdmin /> : <Navigate to={isAuthenticated ? '/dashboard' : '/login'} />} 
+        />
+
+        {/* Redirección por defecto */}
+        <Route path="*" element={<Navigate to={isAuthenticated ? (user?.role === 'admin' ? '/admin' : '/dashboard') : '/login'} />} />
       </Routes>
     </BrowserRouter>
   );

@@ -25,8 +25,24 @@ export const login = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Credenciales inválidas.' });
     }
     
-    const token = jwt.sign({ id: user._id, correo: user.correo }, process.env.JWT_SECRET, { expiresIn: '8h' });
-    res.status(200).json({ success: true, token });
+    // Generar token incluyendo el rol en el payload para mayor seguridad
+    const token = jwt.sign(
+      { id: user._id, correo: user.correo, role: user.role }, 
+      process.env.JWT_SECRET, 
+      { expiresIn: '8h' }
+    );
+
+    // Respuesta con el token y el objeto de usuario completo
+    res.status(200).json({ 
+      success: true, 
+      token,
+      user: {
+        id: user._id,
+        nombre: user.nombre,
+        correo: user.correo,
+        role: user.role
+      }
+    });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

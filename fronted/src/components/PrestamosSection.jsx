@@ -1,4 +1,25 @@
+import { useEffect } from 'react';
+import { useLibraryStore } from '../store/libraryStore';
+import { useAuthStore } from '../store/authStore';
+
 export default function PrestamosSection() {
+  const { loans, fetchLoansData, isLoading } = useLibraryStore();
+  const { user } = useAuthStore();
+  
+  const isAdmin = user?.role === 'admin';
+
+  useEffect(() => {
+    fetchLoansData();
+  }, [fetchLoansData]);
+
+  const getStatusStyle = (estado) => {
+    switch (estado?.toLowerCase()) {
+      case 'activo': return { background: '#C8E6C9', color: '#2E7D32' };
+      case 'vencido': return { background: '#FFCDD2', color: '#C62828' };
+      default: return { background: '#FFE0B2', color: '#E65100' };
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center mb-6">
@@ -27,45 +48,29 @@ export default function PrestamosSection() {
             </tr>
           </thead>
           <tbody>
-            <tr style={{ borderBottom: '2px solid #E8D7C3' }} className="transition-colors hover:bg-yellow-50">
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>Juan García</td>
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>El Quijote</td>
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>2024-01-15</td>
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>2024-02-15</td>
-              <td className="px-6 py-4">
-                <span className="px-3 py-1 rounded-full text-sm font-bold" style={{ background: '#C8E6C9', color: '#2E7D32' }}>Activo</span>
-              </td>
-              <td className="px-6 py-4 space-x-3">
-                <button className="font-semibold transition-colors" style={{ color: '#5C4033' }}>Ver</button>
-                <button className="font-semibold transition-colors" style={{ color: '#8B0000' }}>Cancelar</button>
-              </td>
-            </tr>
-            <tr style={{ borderBottom: '2px solid #E8D7C3' }} className="transition-colors hover:bg-yellow-50">
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>María López</td>
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>Cien años de soledad</td>
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>2024-01-20</td>
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>2024-02-20</td>
-              <td className="px-6 py-4">
-                <span className="px-3 py-1 rounded-full text-sm font-bold" style={{ background: '#FFE0B2', color: '#E65100' }}>Próximo a vencer</span>
-              </td>
-              <td className="px-6 py-4 space-x-3">
-                <button className="font-semibold transition-colors" style={{ color: '#5C4033' }}>Ver</button>
-                <button className="font-semibold transition-colors" style={{ color: '#8B0000' }}>Cancelar</button>
-              </td>
-            </tr>
-            <tr className="transition-colors hover:bg-yellow-50">
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>Carlos Ruiz</td>
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>1984</td>
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>2024-01-10</td>
-              <td className="px-6 py-4" style={{ color: '#5C4033' }}>2024-02-10</td>
-              <td className="px-6 py-4">
-                <span className="px-3 py-1 rounded-full text-sm font-bold" style={{ background: '#FFCDD2', color: '#C62828' }}>Vencido</span>
-              </td>
-              <td className="px-6 py-4 space-x-3">
-                <button className="font-semibold transition-colors" style={{ color: '#5C4033' }}>Ver</button>
-                <button className="font-semibold transition-colors" style={{ color: '#8B0000' }}>Cancelar</button>
-              </td>
-            </tr>
+            {isLoading ? (
+              <tr><td colSpan="6" className="text-center py-4">Cargando préstamos...</td></tr>
+            ) : (
+              loans.map((prestamo) => (
+                <tr key={prestamo._id} style={{ borderBottom: '2px solid #E8D7C3' }} className="transition-colors hover:bg-yellow-50">
+                  <td className="px-6 py-4" style={{ color: '#5C4033' }}>{prestamo.usuarioNombre}</td>
+                  <td className="px-6 py-4" style={{ color: '#5C4033' }}>{prestamo.libroTitulo}</td>
+                  <td className="px-6 py-4" style={{ color: '#5C4033' }}>{new Date(prestamo.fechaPrestamo).toLocaleDateString()}</td>
+                  <td className="px-6 py-4" style={{ color: '#5C4033' }}>{new Date(prestamo.fechaVencimiento).toLocaleDateString()}</td>
+                  <td className="px-6 py-4">
+                    <span className="px-3 py-1 rounded-full text-sm font-bold" style={getStatusStyle(prestamo.estado)}>
+                      {prestamo.estado}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 space-x-3">
+                    <button className="font-semibold transition-colors hover:text-yellow-700" style={{ color: '#5C4033' }}>Ver</button>
+                    {isAdmin && (
+                      <button className="font-semibold transition-colors hover:text-red-900" style={{ color: '#8B0000' }}>Cancelar</button>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
